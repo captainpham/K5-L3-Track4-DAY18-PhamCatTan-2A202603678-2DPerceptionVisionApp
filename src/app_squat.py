@@ -147,7 +147,7 @@ def main() -> None:
         w.writerows(rows)
     missing = sum(1 for r_ in rows if r_[4] is None)
     summary = {
-        "source": str(args.source), "model": args.model, "frames": i, "video_fps": fps_in,
+        "source": (args.source if str(args.source).isdigit() else Path(args.source).name), "model": args.model, "frames": i, "video_fps": fps_in,
         "processing_fps": round(i / max(time.time() - t0, 1e-6), 1),
         "reps_counted": counter.count, "reps_expected": args.expected,
         "error": None if args.expected is None else counter.count - args.expected,

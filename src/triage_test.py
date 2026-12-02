@@ -94,7 +94,7 @@ def main() -> None:
             cv2.imwrite(str(OUT / "flagged" / f"{len(flags)}_{rid}.jpg"), pair)
     rows.sort(key=lambda r: (-r["priority"], r["oks_vs_sam3d"]))
     with open(OUT / "triage.csv", "w", newline="", encoding="utf-8") as f:
-        wr = csv.DictWriter(f, fieldnames=list(rows[0]) + ["claude_note"])
+        wr = csv.DictWriter(f, fieldnames=list(rows[0]) + ["review_note"])
         wr.writeheader()
         wr.writerows(rows)
     n = sum(1 for r in rows if r["flags"])

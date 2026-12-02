@@ -1,5 +1,5 @@
 {
-  "source": "C:/Users/Benicius/AppData/Local/Temp/claude/7122a51738ab37fd/3c8efd29-53b6-40a7-883c-703c8c8cddcf/scratchpad/videos_dl/mixkit_52117.mp4",
+  "source": "mixkit_52117.mp4",
   "model": "C:\\Users\\Benicius\\AI20K_5\\lab\\K5-L3-Track4-DAY18-PhamCatTan-2A202603678-2DPerceptionVisionApp\\models\\student_sam3d.pt",
   "frames": 169,
   "video_fps": 23.976023976023978,
