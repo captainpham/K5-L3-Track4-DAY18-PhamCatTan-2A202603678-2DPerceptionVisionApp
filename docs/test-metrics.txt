@@ -1,0 +1,8 @@
+split=test  GT=data\test_gt_coco.json
+images=300  persons_with_kpts=379  metric=COCO keypoint mAP (OKS, COCO-17 sigmas, area=bbox*0.53)  imgsz=640
+date=2026-12-02 22:57
+
+model                                        AP   AP50   AP75    APm    APl     AR   AR50   AR75    ARm    ARl  ms/img
+yolov8n-pose                              0.759  0.948  0.849  0.434  0.772  0.806  0.966  0.879  0.479  0.818    18.9
+student_sam3d                             0.589  0.783  0.678  0.000  0.612  0.635  0.794  0.718  0.000  0.659    18.5
+sam3d                                     0.706  0.792  0.781  0.000  0.733  0.722  0.792  0.784  0.000  0.750     nan

@@ -1,6 +1,6 @@
 # Đếm squat bằng pose 2D (YOLOv8n-pose fine-tune)
 
-> ⚠ = phần còn chờ dữ liệu (nhãn test sửa tay, video squat). Các số liệu khác đều có log trong `docs/`.
+> Mọi số liệu đều có log trong `docs/`. Nhãn test **không được người rà tay** (xem mục 2 và giới hạn ở mục 4).
 
 ## 1. Ý tưởng
 
@@ -25,7 +25,7 @@ Hai con số cho biết app dùng được:
 | Chuyển MHR70 → COCO-17 | Chọn 17 điểm. Cổ tay lấy từ điểm 62 (trái) và 41 (phải), đã kiểm trên 1.500 mẫu là nằm cạnh khuỷu tương ứng trong 85–88% trường hợp. Điểm nằm ngoài ảnh thì đặt `v=0`. | `src/sam3d_to_coco17.py` |
 | Gán nhãn lại bằng teacher | YOLO11x dò người, rồi **CIGPose-x** (CVPR 2026, bản ONNX `cigpose-x_coco-ubody_384x288`) ước lượng 133 điểm, giữ 17 điểm thân. Gán mọi người trong ảnh. Score điểm < 0.5 thì `v=0`. | `src/teacher_cigpose.py`, `docs/teacher-cigpose-stats.json` |
 | Chia train/val/test | Gom ảnh gần trùng bằng pHash 64-bit (khoảng cách Hamming ≤ 8), chia theo nhóm. | `src/make_splits.py`, `data/splits/split_report.json` |
-| Nhãn test sửa tay | Nhãn nháp CIGPose (det ≥ 0,3) cho 300 ảnh test được xuất sang CVAT (COCO Keypoints). **Lọc trước:** `src/triage_test.py` gắn cờ 125 ảnh (lệch với SAM3D, điểm tin cậy thấp, phát hiện không chắc, nhiều người). Claude xem 59 ảnh có ≥ 2 cờ và ghi 9 ảnh cần sửa vào `data/review/triage.csv` (ví dụ: chuỗi hông–gối sai, cổ tay giả ở góc ảnh, sót người chính). **Sửa tay:** tôi rà từng ảnh trong CVAT. ⚠ *Đang làm.* **Quy tắc người nhỏ:** người có box cao dưới 12% chiều cao ảnh được coi là vùng bỏ qua (`num_keypoints = 0`), không chấm và không phạt, giống cách COCO xử lý người quá nhỏ. | `src/triage_test.py`, `src/review_test.py` |
+| Nhãn test sửa tay | Nhãn nháp CIGPose (det ≥ 0,3) cho 300 ảnh test được xuất sang CVAT (COCO Keypoints). **Lọc trước:** `src/triage_test.py` gắn cờ 125 ảnh (lệch với SAM3D, điểm tin cậy thấp, phát hiện không chắc, nhiều người). Claude xem 59 ảnh có ≥ 2 cờ và ghi 9 ảnh cần sửa vào `data/review/triage.csv` (ví dụ: chuỗi hông–gối sai, cổ tay giả ở góc ảnh, sót người chính). **Sửa:** không có thời gian rà tay trong CVAT, nên chỉ áp các sửa mà Claude ghi khi xem ảnh: 7 người ở 6 ảnh, bỏ (`v=0`) các điểm sai thay vì kéo lại, và đổi 1 box không phải người chính thành vùng bỏ qua (`src/fix_test_labels.py`). 294 ảnh còn lại **giữ nguyên nhãn CIGPose-x**. **Quy tắc người nhỏ:** người có box cao dưới 12% chiều cao ảnh được coi là vùng bỏ qua (`num_keypoints = 0`), không chấm và không phạt, giống cách COCO xử lý người quá nhỏ. | `src/triage_test.py`, `src/fix_test_labels.py`, `src/review_test.py` |
 
 Teacher chạy trên RTX 3050 Laptop (4 GB) mất khoảng 1 giờ 25 phút cho 18.752 ảnh: dò người 78 ms/ảnh, pose 95 ms/người. Kết quả là 31.034 người; 2.939 ảnh có từ 2 người trở lên (det ≥ 0.5), những người này bị thiếu trong nhãn gốc.
 
@@ -75,14 +75,23 @@ Split được tạo **một lần** với seed 0, trước mọi bước train.
 
 ## 4. Đo trung thực
 
-⚠ Kết quả test: pose mAP50-95 = *(chưa đo — chờ nhãn test sửa tay `data/test_gt_coco.json`)*
+Kết quả test: pose mAP50-95 = 0.589 (student_sam3d; yolov8n-pose gốc = 0.759)
+
+| Test (300 ảnh, 379 người có điểm) | AP | AP50 | AP75 | APm | APl | AR | ms/ảnh |
+|---|---|---|---|---|---|---|---|
+| **yolov8n-pose gốc** | **0.759** | 0.948 | 0.849 | 0.434 | 0.772 | 0.806 | 18.9 |
+| student_sam3d (model đã chốt) | 0.589 | 0.783 | 0.678 | 0.000 | 0.612 | 0.635 | 18.5 |
+| nhãn SAM3D dùng làm dự đoán | 0.706 | 0.792 | 0.781 | 0.000 | 0.733 | 0.722 | – |
+
+Log: `docs/test-metrics.txt` / `.json`; phân tích lỗi: `docs/test-error-analysis.json`. Đo **một lần**, sau khi đã chốt `student_sam3d` và không train thêm.
+
+**Kết luận: fine-tune làm model kém đi 0.17 mAP so với bản gốc, nên không đạt mục tiêu model ở mục 1.** Kết quả cùng chiều với val nhãn CIGPose (0.556 so với 0.667). App vẫn chạy với student vì đếm squat chỉ cần người chính, nhưng nếu làm lại thì nên dùng model gốc.
 
 **Cách đo đã chốt trước khi đo test:**
 
-- Tập test gồm 300 ảnh, chưa dùng để train hay chọn cấu hình. GT là nhãn sửa tay.
+- Tập test gồm 300 ảnh, chưa dùng để train hay chọn cấu hình.
 - Thước đo là COCO keypoint mAP (OKS, sigma COCO-17, diện tích = bbox × 0.53) tính bằng pycocotools trong `src/evaluate.py`. Cùng một code chấm cho mọi model. Đã đối chiếu với Ultralytics: 0.726 so với 0.727.
-- Các model được so sánh: yolov8n-pose gốc, `student_sam3d`, và teacher CIGPose-x làm mức trần. Mỗi model đo **một lần**: `python src/evaluate.py --split test ...`, ghi ra `docs/test-metrics.txt`.
-- Ảnh lỗi tệ nhất (OKS thấp nhất) được ghi vào `docs/errors/test-*/`.
+- So sánh yolov8n-pose gốc, `student_sam3d`, và nhãn SAM3D (nguồn nhãn train) làm tham chiếu. Không dùng CIGPose làm dự đoán vì GT test lấy từ chính nó.
 
 **Kết quả trên val** (không phải test; dùng để chọn cấu hình). Log: `docs/val-metrics-sam3dGT.txt`, `docs/val-metrics-cigposeGT.txt`.
 
@@ -94,16 +103,32 @@ Split được tạo **một lần** với seed 0, trước mọi bước train.
 | Nhãn CIGPose | student_sam3d | 0.556 | 0.719 | 0.000 | 0.673 |
 | Nhãn CIGPose | nhãn SAM3D (dùng làm dự đoán) | 0.655 | 0.723 | 0.000 | 0.791 |
 
-**Đọc kết quả.** Fine-tune trên nhãn SAM3D làm student **khớp nhãn SAM3D hơn** (+0.033), nhưng **kém model gốc 0.11** khi đo bằng nguồn nhãn độc lập:
+Đo bằng nhãn SAM3D thì student "thắng" (+0.033), chỉ vì nó học đúng nguồn nhãn đó. Vì vậy không dùng val nhãn SAM3D để chọn model.
 
-- Student học rằng người phụ là nền, vì nhãn SAM3D chỉ có 1 người/ảnh. Hệ quả là APm về 0 và AR50 giảm.
-- Với người chính cũng giảm (APl từ 0.789 xuống 0.673). Có thể student đã học theo thói quen riêng của SAM3D, như đặt điểm cho phần bị che theo dáng 3D.
+**Phân tích lỗi** (`src/error_analysis.py`, ngưỡng conf 0.25). Trong ảnh: trái là model gốc, phải là student; xanh là GT test, đỏ là dự đoán; mặt đã làm mờ.
 
-Val dùng nhãn giả nên chưa kết luận được. Tập test sửa tay sẽ trả lời fine-tune có thực sự giúp hay không. **Hiện tại chưa có bằng chứng student tốt hơn model gốc.**
+| Nhóm | Model gốc | Student |
+|---|---|---|
+| Người chính (300): bỏ sót / OKS < 0.5 / OKS trung bình | 0 / 2 / 0.909 | 3 / 8 / 0.863 |
+| Người phụ (79): bỏ sót | 13 | **76** |
 
-⚠ **Phân tích lỗi:** sẽ thêm ít nhất 3 ảnh lỗi thật từ `docs/errors/test-student_sam3d/` sau khi đo test.
+1. **Bỏ sót gần hết người phụ** (`docs/test-errors/1_crowd_secondary_missed.jpg`). Trong cảnh phố đông, model gốc tìm được phần lớn người ở hậu cảnh, còn student không tìm ai ngoài người chính. Nguyên nhân: nhãn SAM3D chỉ có 1 người/ảnh, nên mọi người khác bị học thành nền. Đây là lý do chính làm APm = 0 và AP giảm.
+2. **Hai người cỡ ngang nhau thì không ra ai** (`docs/test-errors/2_two_people_both_missed.jpg`). Hai người nắm tay, cùng kích thước; student không phát hiện cả hai (OKS người chính = 0, model gốc 0.82). Khi không có một chủ thể rõ ràng, student không chọn được ai. 3/300 người chính bị bỏ sót theo kiểu này.
+3. **Người nhỏ trong cảnh tối** (`docs/test-errors/3_small_dark_missed.jpg`). Người đứng trong hành lang tối, cao khoảng 1/4 ảnh: model gốc bắt được (OKS 0.85), student bỏ sót. Ảnh train hầu hết là chân dung lớn, đủ sáng.
+4. **Cận cảnh cắt ngang ngực làm khung xương bị gập** (`docs/test-errors/4_closeup_body_collapsed.jpg`). Student đặt hai vai gần trùng nhau ở giữa người và vẽ thêm hông, chân bên trong khung hình (OKS 0.44, model gốc 0.91). Đây là thói quen học từ nhãn SAM3D: luôn có đủ toàn thân chiếu từ 3D, kể cả phần không thấy.
 
-**Giới hạn của phép đo:** test chỉ có 300 ảnh, chủ yếu là người cỡ lớn chụp chân dung. Có ít nhất 1 cặp ảnh trùng hệt nhau trong test (`pinterest_698128379732800908` và `pinterest_pinterest_17592254787359490`): pHash đã gom chúng vào cùng nhóm nên không rò rỉ sang train, nhưng cặp này được tính hai lần. Ảnh tập squat (người nghiêng, gập gối sâu, quay ngang) gần như không có trong dữ liệu.
+![Lỗi 1: bỏ sót người phụ](docs/test-errors/1_crowd_secondary_missed.jpg)
+![Lỗi 2: hai người cỡ ngang nhau](docs/test-errors/2_two_people_both_missed.jpg)
+![Lỗi 3: người nhỏ trong cảnh tối](docs/test-errors/3_small_dark_missed.jpg)
+![Lỗi 4: cận cảnh, khung xương bị gập](docs/test-errors/4_closeup_body_collapsed.jpg)
+
+Theo từng khớp của người chính, sai số trung vị của student lớn hơn model gốc ở mọi khớp, nhiều nhất ở cổ tay, hông, gối và cổ chân (0.36–0.50 so với 0.19–0.36 đơn vị dung sai OKS). Hông, gối, cổ chân lại chính là các khớp app dùng để tính góc.
+
+**Giới hạn của phép đo:**
+
+- **GT test không phải nhãn người rà tay.** GT là nhãn CIGPose-x; chỉ 6 ảnh được sửa theo nhận xét của Claude và chưa ai kiểm lại. Sai sót của CIGPose ở các ảnh còn lại nằm luôn trong GT. CIGPose và yolov8n-pose gốc cùng theo quy ước COCO, còn student học quy ước SAM3D, nên GT này **có thể nghiêng về phía model gốc**. Dù vậy, khoảng cách 0.17 lớn hơn nhiều so với độ lệch giữa hai bộ nhãn trên người chính (OKS trung vị 0.96), và lỗi lớn nhất (bỏ sót người phụ) không phụ thuộc quy ước nhãn.
+- Điểm bị bỏ khi sửa nhãn (`v=0`) không được chấm, nên vài ảnh khó được chấm dễ hơn thực tế.
+- Test chỉ có 300 ảnh, chủ yếu là người cỡ lớn chụp chân dung. Có ít nhất 1 cặp ảnh trùng hệt nhau trong test (`pinterest_698128379732800908` và `pinterest_pinterest_17592254787359490`): pHash đã gom chúng vào cùng nhóm nên không rò rỉ sang train, nhưng cặp này được tính hai lần. Ảnh tập squat (người nghiêng, gập gối sâu, quay ngang) gần như không có trong dữ liệu.
 
 ## 5. App
 
@@ -135,7 +160,7 @@ Kết quả: **5 rep thật, đếm đúng 5 − 1 = 4 rep** trên 3 clip có th
 
 ## 6. Thử nghiệm thêm (tuỳ chọn)
 
-**Distillation từ CIGPose-x (chưa hoàn tất).** Ý tưởng: thay nhãn SAM3D bằng nhãn của teacher CIGPose-x. Nhãn teacher gán đủ mọi người và có cờ occlusion. Sau đó fine-tune một student khác với **cùng cấu hình**, rồi so hai student trên cùng tập test sửa tay.
+**Distillation từ CIGPose-x (chưa hoàn tất).** Ý tưởng: thay nhãn SAM3D bằng nhãn của teacher CIGPose-x. Nhãn teacher gán đủ mọi người và có cờ occlusion. Sau đó fine-tune một student khác với **cùng cấu hình**, rồi so hai student trên cùng tập test.
 
 - Dataset `datasets/cigpose/`: 23.940 người train (nhãn SAM3D có 16.952), 342.253 điểm visible. 4.186 người bị bỏ vì det < 0.5; 102 người chỉ giữ box.
 - `student_cigpose` **bị dừng sau 2/10 epoch** vì hết thời gian (khoảng 7 phút/epoch, chậm hơn do có nhiều người hơn). Ở epoch 1 đạt pose mAP50-95 0.366 trên val nhãn CIGPose, còn thấp hơn model gốc (0.667). Chưa đủ để kết luận nên không đưa vào phần đo test.
@@ -155,10 +180,11 @@ Kết quả ở mục 4 (student SAM3D kém model gốc khi đo bằng nhãn CIG
 
 **Nếu có thêm một tuần:**
 
-1. Train hết `student_cigpose` với bf16 và so trên test.
-2. Quay thêm khoảng 30 video squat (nhiều góc, nhiều người, có đồng ý) và gán tay một phần frame, để fine-tune đúng miền dữ liệu và đo sai số đếm trên nhiều video.
-3. Dùng tracking (ByteTrack) để khoá vào một người.
-4. Thêm cảnh báo tư thế: gối lệch vào trong, lưng gập quá nhiều (góc hông–vai).
+1. Rà tay toàn bộ 300 ảnh test trong CVAT để có GT độc lập, rồi đo lại.
+2. Train hết `student_cigpose` với bf16 (nhãn có đủ mọi người, sẽ sửa được lỗi 1–3 ở mục 4) và so trên test.
+3. Quay thêm khoảng 30 video squat (nhiều góc, nhiều người, có đồng ý) và gán tay một phần frame, để fine-tune đúng miền dữ liệu và đo sai số đếm trên nhiều video.
+4. Dùng tracking (ByteTrack) để khoá vào một người.
+5. Thêm cảnh báo tư thế: gối lệch vào trong, lưng gập quá nhiều (góc hông–vai).
 
 ## 8. Cách chạy lại
 
@@ -190,8 +216,11 @@ $env:POSE_DATA_ROOT = "<thư mục combined chứa images/ và labels/>"
 & $P src/train.py --data datasets/sam3d/data.yaml --name student_sam3d --epochs 10 --amp bf16
 & $P src/evaluate.py --split val --gt-from data/pseudo/sam3d.jsonl --gt-min-det 0 --yolo yolov8n-pose.pt models/student_sam3d.pt
 & $P src/review_test.py export                              # nhãn nháp test cho CVAT
-& $P src/review_test.py import --coco <file export từ CVAT>.json   # -> data/test_gt_coco.json
-& $P src/evaluate.py --split test --gt data/test_gt_coco.json --yolo yolov8n-pose.pt models/student_sam3d.pt --pred-labels data/pseudo/cigpose.jsonl --out docs/test-metrics.txt --vis-errors 10
+& $P src/triage_test.py                                    # gắn cờ ảnh test cần xem
+& $P src/fix_test_labels.py                                # sửa đã ghi -> data/review/test_fixed_coco.json
+& $P src/review_test.py import --coco data/review/test_fixed_coco.json   # -> data/test_gt_coco.json
+& $P src/evaluate.py --split test --gt data/test_gt_coco.json --yolo yolov8n-pose.pt models/student_sam3d.pt --pred-labels data/pseudo/sam3d.jsonl --out docs/test-metrics.txt --vis-errors 10
+& $P src/error_analysis.py                                 # -> docs/test-error-analysis.json
 ```
 
-**Không có trong Git:** ảnh và nhãn gốc (riêng tư), `data/pseudo/`, `datasets/`, `weights/`, `runs/`. **Có trong Git:** `models/student_sam3d.pt` (6,8 MB), danh sách split, toàn bộ log trong `docs/`.
+**Không có trong Git:** ảnh và nhãn gốc (riêng tư), `data/pseudo/`, `datasets/`, `weights/`, `runs/`. **Có trong Git:** `models/student_sam3d.pt` (6,8 MB), danh sách split, `data/test_gt_coco.json` (chỉ toạ độ điểm, không có ảnh), toàn bộ log trong `docs/`, ảnh lỗi đã làm mờ mặt trong `docs/test-errors/`. Thư mục `docs/errors/` (ảnh lỗi chưa làm mờ) bị gitignore.

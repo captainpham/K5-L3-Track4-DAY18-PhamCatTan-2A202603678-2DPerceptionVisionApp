@@ -1,0 +1,150 @@
+{
+  "conf": 0.25,
+  "main_person": {
+    "n": 300,
+    "base": {
+      "missed(oks=0)": 0,
+      "oks<0.5": 2,
+      "mean_oks": 0.909,
+      "lr_swapped": 1
+    },
+    "student": {
+      "missed(oks=0)": 3,
+      "oks<0.5": 8,
+      "mean_oks": 0.863,
+      "lr_swapped": 1
+    }
+  },
+  "secondary_persons": {
+    "n": 79,
+    "base": {
+      "missed(oks=0)": 13,
+      "oks<0.5": 22,
+      "mean_oks": 0.603,
+      "lr_swapped": 1
+    },
+    "student": {
+      "missed(oks=0)": 76,
+      "oks<0.5": 79,
+      "mean_oks": 0.001,
+      "lr_swapped": 0
+    }
+  },
+  "median_kpt_error_main_tolerance_units": {
+    "base": {
+      "nose": 0.23,
+      "left_eye": 0.2,
+      "right_eye": 0.22,
+      "left_ear": 0.25,
+      "right_ear": 0.28,
+      "left_shoulder": 0.24,
+      "right_shoulder": 0.23,
+      "left_elbow": 0.22,
+      "right_elbow": 0.23,
+      "left_wrist": 0.28,
+      "right_wrist": 0.25,
+      "left_hip": 0.2,
+      "right_hip": 0.19,
+      "left_knee": 0.3,
+      "right_knee": 0.33,
+      "left_ankle": 0.36,
+      "right_ankle": 0.34
+    },
+    "student": {
+      "nose": 0.32,
+      "left_eye": 0.24,
+      "right_eye": 0.23,
+      "left_ear": 0.31,
+      "right_ear": 0.37,
+      "left_shoulder": 0.27,
+      "right_shoulder": 0.25,
+      "left_elbow": 0.31,
+      "right_elbow": 0.27,
+      "left_wrist": 0.39,
+      "right_wrist": 0.41,
+      "left_hip": 0.36,
+      "right_hip": 0.36,
+      "left_knee": 0.37,
+      "right_knee": 0.42,
+      "left_ankle": 0.47,
+      "right_ankle": 0.5
+    }
+  },
+  "worst_main_student": [
+    {
+      "stem": "pinterest_pinterest_2392606048849257",
+      "oks_student": 0.0,
+      "oks_base": 0.852
+    },
+    {
+      "stem": "QPj5VvgMtM",
+      "oks_student": 0.0,
+      "oks_base": 0.817
+    },
+    {
+      "stem": "fuyUEOzRsJ",
+      "oks_student": 0.0,
+      "oks_base": 0.682
+    },
+    {
+      "stem": "zwwvqhAeni",
+      "oks_student": 0.007,
+      "oks_base": 0.547
+    },
+    {
+      "stem": "pinterest_16114511160574210",
+      "oks_student": 0.443,
+      "oks_base": 0.909
+    },
+    {
+      "stem": "pinterest_609956343306603242",
+      "oks_student": 0.606,
+      "oks_base": 0.938
+    },
+    {
+      "stem": "pinterest_581668108144185521",
+      "oks_student": 0.456,
+      "oks_base": 0.785
+    },
+    {
+      "stem": "flickr_None_A floral summery dress",
+      "oks_student": 0.646,
+      "oks_base": 0.937
+    },
+    {
+      "stem": "pinterest_pinterest_11610911540910285",
+      "oks_student": 0.303,
+      "oks_base": 0.592
+    },
+    {
+      "stem": "dzmMJ31SZq",
+      "oks_student": 0.688,
+      "oks_base": 0.955
+    },
+    {
+      "stem": "pinterest_1144195849093131687",
+      "oks_student": 0.683,
+      "oks_base": 0.913
+    },
+    {
+      "stem": "tgG3cezIjF",
+      "oks_student": 0.749,
+      "oks_base": 0.915
+    },
+    {
+      "stem": "pinterest_584412489142839804",
+      "oks_student": 0.742,
+      "oks_base": 0.903
+    },
+    {
+      "stem": "ZHEcHIxRGL",
+      "oks_student": 0.8,
+      "oks_base": 0.956
+    },
+    {
+      "stem": "pinterest_pinterest_898186719428106579_4119129814",
+      "oks_student": 0.796,
+      "oks_base": 0.952
+    }
+  ]
+}

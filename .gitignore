@@ -15,3 +15,6 @@ data/review/
 data/splits/phash.json
 *.pt
 !models/*.pt
+
+# unblurred error renders (faces of scraped images)
+docs/errors/
