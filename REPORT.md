@@ -87,6 +87,13 @@ Log: `docs/test-metrics.txt` / `.json`; phân tích lỗi: `docs/test-error-anal
 
 **Kết luận: fine-tune làm model kém đi 0.17 mAP so với bản gốc, nên không đạt mục tiêu model ở mục 1.** Kết quả cùng chiều với val nhãn CIGPose (0.556 so với 0.667). App vẫn chạy với student vì đếm squat chỉ cần người chính, nhưng nếu làm lại thì nên dùng model gốc.
 
+**Vì sao kém hơn: hai nguyên nhân, nặng nhẹ khác nhau.**
+
+- **Nguyên nhân chính: nhãn train chỉ có 1 người/ảnh.** Có 2.939 ảnh train có từ 2 người trở lên, nhưng nhãn SAM3D chỉ gán người chính. Những người còn lại không có nhãn, nên mỗi lần model phát hiện đúng họ lại bị loss phạt như phát hiện sai. Model học rằng "chỉ có một người". Hệ quả trên test: bỏ sót 76/79 người phụ, APm từ 0.434 xuống 0. Riêng phần người chính, AP chỉ giảm từ 0.772 xuống 0.612 (APl). Ngoài ra nhãn SAM3D chiếu từ 3D nên luôn có đủ toàn thân, kể cả phần bị che hoặc nằm ngoài khung; student học theo thói quen này (lỗi 4).
+- **Nguyên nhân phụ: train ít.** Chỉ chạy 10 epoch (khoảng 53 phút), vì fp16 bị NaN làm mất thời gian và không train lại nhiều lần. mAP trên val vẫn đang tăng ở epoch cuối (0.778 → 0.808), nên model chưa hội tụ. Mosaic cũng bị tắt suốt quá trình (`close_mosaic=10` bằng số epoch). Tuy vậy, **train thêm trên cùng nhãn này nhiều khả năng không sửa được lỗi chính**: model sẽ khớp nhãn SAM3D tốt hơn, tức càng chắc chắn bỏ qua người phụ. Train lâu hơn chỉ có thể cải thiện phần độ chính xác khớp của người chính.
+
+Muốn sửa đúng gốc thì phải đổi nhãn (gán đủ mọi người, như nhãn CIGPose ở mục 6), không phải tăng số epoch.
+
 **Cách đo đã chốt trước khi đo test:**
 
 - Tập test gồm 300 ảnh, chưa dùng để train hay chọn cấu hình.
