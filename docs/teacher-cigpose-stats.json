@@ -1,0 +1,10 @@
+{
+  "pose_model": "cigpose-x_coco-ubody_384x288.onnx",
+  "detector": "yolo11x.pt",
+  "images": 18752,
+  "persons": 31034,
+  "det_ms_per_img": 78.16887329055994,
+  "pose_ms_per_person": 95.3607067754836,
+  "device": "cuda",
+  "batch": 16
+}

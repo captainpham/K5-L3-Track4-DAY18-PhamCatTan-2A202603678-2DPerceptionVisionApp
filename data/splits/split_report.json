@@ -1,0 +1,44 @@
+{
+  "images": 18752,
+  "groups": 18222,
+  "near_duplicate_pairs": 617,
+  "hamming_threshold": 8,
+  "seed": 0,
+  "largest_groups": [
+    6,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+  ],
+  "images_in_multi_image_groups": 989,
+  "split_sizes": {
+    "test": 300,
+    "val": 1500,
+    "train": 16952
+  },
+  "source_by_split": {
+    "test": {
+      "random_id": 196,
+      "pinterest": 100,
+      "flickr": 1,
+      "google": 3
+    },
+    "val": {
+      "random_id": 974,
+      "pinterest": 513,
+      "google": 13
+    },
+    "train": {
+      "random_id": 10777,
+      "pinterest": 5955,
+      "google": 214,
+      "flickr": 6
+    }
+  }
+}

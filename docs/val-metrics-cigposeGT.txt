@@ -1,0 +1,8 @@
+split=val  GT=data\pseudo\cigpose.jsonl (val split, kpt_thr=0.5, min_det=0.5)
+images=1500  persons_with_kpts=2057  metric=COCO keypoint mAP (OKS, COCO-17 sigmas, area=bbox*0.53)  imgsz=640
+date=2026-12-02 19:39
+
+model                                        AP   AP50   AP75    APm    APl     AR   AR50   AR75    ARm    ARl  ms/img
+yolov8n-pose                              0.667  0.832  0.742  0.076  0.789  0.714  0.861  0.771  0.156  0.836    23.2
+student_sam3d                             0.556  0.719  0.649  0.000  0.673  0.598  0.727  0.677  0.000  0.723    23.7
+sam3d                                     0.655  0.723  0.722  0.000  0.791  0.671  0.727  0.721  0.000  0.812     nan

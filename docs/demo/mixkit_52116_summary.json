@@ -1,0 +1,27 @@
+{
+  "source": "C:/Users/Benicius/AppData/Local/Temp/claude/7122a51738ab37fd/3c8efd29-53b6-40a7-883c-703c8c8cddcf/scratchpad/videos_dl/mixkit_52116.mp4",
+  "model": "C:\\Users\\Benicius\\AI20K_5\\lab\\K5-L3-Track4-DAY18-PhamCatTan-2A202603678-2DPerceptionVisionApp\\models\\student_sam3d.pt",
+  "frames": 133,
+  "video_fps": 23.976023976023978,
+  "processing_fps": 18.1,
+  "reps_counted": 1,
+  "reps_expected": 1,
+  "error": 0,
+  "frames_without_knee_angle": 56,
+  "settings": {
+    "down_deg": 100.0,
+    "up_deg": 160.0,
+    "confirm_frames": 3,
+    "smooth": 5,
+    "kpt_conf": 0.5,
+    "det_conf": 0.25
+  },
+  "reps": [
+    {
+      "start_s": 3.5,
+      "bottom_s": 3.71,
+      "end_s": 4.5,
+      "min_knee_deg": 31.7
+    }
+  ]
+}

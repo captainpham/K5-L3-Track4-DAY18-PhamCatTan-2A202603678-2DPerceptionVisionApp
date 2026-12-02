@@ -6,3 +6,12 @@ runs/
 .env
 dataset/labels/*.cache
 /yolo26n.pt
+
+# pipeline outputs (large / private images)
+weights/
+datasets/
+data/pseudo/
+data/review/
+data/splits/phash.json
+*.pt
+!models/*.pt

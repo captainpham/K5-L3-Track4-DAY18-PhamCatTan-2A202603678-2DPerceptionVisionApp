@@ -1,0 +1,7 @@
+split=val  GT=data\pseudo\sam3d.jsonl (val split, kpt_thr=0.5, min_det=0.0)
+images=1500  persons_with_kpts=1500  metric=COCO keypoint mAP (OKS, COCO-17 sigmas, area=bbox*0.53)  imgsz=640
+date=2026-12-02 19:36
+
+model                                        AP   AP50   AP75    APm    APl     AR   AR50   AR75    ARm    ARl  ms/img
+yolov8n-pose                              0.774  0.971  0.887 -1.000  0.774  0.840  0.999  0.939 -1.000  0.840    19.8
+student_sam3d                             0.807  0.987  0.923 -1.000  0.807  0.859  0.991  0.941 -1.000  0.859    23.4
